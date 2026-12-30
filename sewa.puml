@@ -1,0 +1,115 @@
+@startuml sewa
+skinparam linetype ortho
+skinparam defaultTextAlignment left
+hide methods
+
+
+entity PELANGGAN {
+  * id : INT <<PK>>
+  --
+  nama : VARCHAR(100)
+  nomor_hp:VARCHAR(12)
+  email:UNIQUE
+}
+
+
+entity KENDARAAN{
+*id:INT<<PK>>
+*id_kategori:INT <<FK>>
+--
+nama:VARCHAR(100)
+nomor_polisi: UNIQUE
+tarif:DECIMAL
+status_operasional:ENUM
+}
+
+
+entity KONDISI_KENDARAAN{
+*id_kondisi <<PK>>
+--
+id_kendaraan <<FK>>
+deskripsi_kondisi:VARCHAR(250)
+tanggal_pemeriksaan:TIMESTAMP
+catatan: VARCHAR(250)
+}
+
+
+entity KATEGORI{
+*id:INT<<PK>>
+--
+nama_kategori: VARCHAR(100)
+}
+
+
+entity PENYEWAAN{
+*id:INT<<PK>>
+*id_pelanggan:INT <<FK>>
+--
+tanggal_mulai:TIMESTAMP
+tanggal_selesai:TIMESTAMP
+status:ENUM
+}
+
+
+entity DETAIL_PENYEWAAN{
+*id: INT <<PK>>
+--
+id_penyewaan <<FK>>
+id_kendaraan <<FK>>
+harga_sewa: DECIMAL
+}
+ 
+
+entity PEMBAYARAN{
+*id:INT<<PK>>
+*id_penyewaan:INT <<FK>>
+--
+jumlah:INT
+metode:VARCHAR(100)
+status:ENUM
+}
+
+
+entity DENDA{
+*id:INT <<PK>>
+*id_penyewaan:INT <<FK>>
+--
+status_denda:VARCHAR(250)
+alasan:TEXT
+jumlah:DECIMAL
+jumlah_akhir:DECIMAL
+status_bayar_denda:ENUM
+}
+
+
+entity DETAIL_DENDA{
+*id_detail_denda <<PK>>
+--
+id_denda: INT <<FK>>
+jenis_denda: VARCHAR
+deskripsi: VARCHAR
+jumlah:DECIMAL
+status_pembayaran:ENUM
+}
+
+
+entity PENGEMBALIAN{
+*id:INT <<PK>>
+--
+*id_penyewaan: INT <<FK>>
+tanggal_pengembalian: TIMESTAMP
+kondisi_kendaraan: VARCHAR(250)
+}
+
+
+PELANGGAN ||--o{ PENYEWAAN : memesan
+KATEGORI ||--|{ KENDARAAN   : kategori
+PEMBAYARAN ||--o{ PENYEWAAN: membayar sewa
+DENDA ||--o{ DETAIL_PENYEWAAN    : bayar denda
+DETAIL_PENYEWAAN ||--|{ PENYEWAAN :detail
+DETAIL_PENYEWAAN ||--|{ KENDARAAN : detail
+PENGEMBALIAN ||--o{ DETAIL_PENYEWAAN: kembali
+DETAIL_DENDA ||--|{ DENDA : detail
+KONDISI_KENDARAAN ||--|{ KENDARAAN : rusak/tidak
+
+@enduml
